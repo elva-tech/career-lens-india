@@ -2,14 +2,17 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X, Phone, MessageCircle, Mail, ArrowRight } from 'lucide-react'
 import {
   CONSULTATION_TOPICS,
-  CONTACT,
   consultationWhatsAppLink,
+  toTelHref,
   type ConsultationTopic,
 } from '../../data/contact'
 import { useConsultation } from '../../context/ConsultationContext'
+import { useCms } from '../../hooks/useCms'
 
 export function ConsultationModal() {
   const { isOpen, close } = useConsultation()
+  const { content } = useCms()
+  const general = content.contact.general
 
   return (
     <AnimatePresence>
@@ -66,7 +69,7 @@ export function ConsultationModal() {
               </p>
               <div className="space-y-2">
                 {CONSULTATION_TOPICS.map((topic) => (
-                  <TopicButton key={topic} topic={topic} onSelect={close} />
+                  <TopicButton key={topic} topic={topic} whatsappHref={general.whatsappUrl} onSelect={close} />
                 ))}
               </div>
             </div>
@@ -75,14 +78,14 @@ export function ConsultationModal() {
               <p className="mb-3 text-xs font-medium text-gray-400">Or reach us directly</p>
               <div className="flex flex-wrap gap-2">
                 <a
-                  href={CONTACT.phoneHref}
+                  href={toTelHref(general.phoneDisplay || general.phone)}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:border-primary/30 hover:text-primary"
                 >
                   <Phone className="h-3.5 w-3.5" />
                   Call
                 </a>
                 <a
-                  href={CONTACT.whatsappHref}
+                  href={general.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:border-secondary/30 hover:text-secondary"
@@ -91,7 +94,7 @@ export function ConsultationModal() {
                   WhatsApp
                 </a>
                 <a
-                  href={CONTACT.emailHref}
+                  href={`mailto:${general.email}`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:border-primary/30 hover:text-primary"
                 >
                   <Mail className="h-3.5 w-3.5" />
@@ -106,10 +109,18 @@ export function ConsultationModal() {
   )
 }
 
-function TopicButton({ topic, onSelect }: { topic: ConsultationTopic; onSelect: () => void }) {
+function TopicButton({
+  topic,
+  whatsappHref,
+  onSelect,
+}: {
+  topic: ConsultationTopic
+  whatsappHref: string
+  onSelect: () => void
+}) {
   return (
     <a
-      href={consultationWhatsAppLink(topic)}
+      href={consultationWhatsAppLink(topic, whatsappHref)}
       target="_blank"
       rel="noopener noreferrer"
       onClick={onSelect}

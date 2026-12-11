@@ -3,11 +3,12 @@ import { Navbar } from '../components/layout/Navbar'
 import { Footer } from '../components/layout/Footer'
 import { WhatsAppFloat } from '../components/layout/WhatsAppFloat'
 import { ContactCards } from '../components/contact/ContactCards'
+import { TeamContactProfiles } from '../components/contact/TeamContactProfiles'
 import { SimpleContactForm } from '../components/contact/SimpleContactForm'
 import { FadeIn } from '../components/shared/FadeIn'
 import { useConsultation } from '../context/ConsultationContext'
-import { CONTACT, INSTITUTION_OFFERINGS, whatsappWithMessage } from '../data/contact'
-import { SOCIAL_LINKS } from '../data/content'
+import { useCms } from '../hooks/useCms'
+import { INSTITUTION_OFFERINGS, whatsappWithMessage } from '../data/contact'
 
 const socialIcons: Record<string, React.ReactNode> = {
   LinkedIn: <Share2 className="h-5 w-5" />,
@@ -22,6 +23,10 @@ const socialIcons: Record<string, React.ReactNode> = {
 
 export function ContactPage() {
   const { open: openConsultation } = useConsultation()
+  const { content } = useCms()
+  const contactData = content.contact
+  const general = contactData.general
+  const socialLinks = contactData.socialLinks
 
   return (
     <div className="bg-page">
@@ -32,23 +37,45 @@ export function ContactPage() {
       <section className="section-mesh border-b border-border pt-nav-offset pb-16 lg:pb-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <FadeIn className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider text-secondary uppercase">Get in Touch</p>
+            <p className="text-xs font-semibold tracking-wider text-secondary uppercase">{contactData.heroEyebrow}</p>
             <h1 className="mt-3 font-serif text-4xl tracking-tight text-primary md:text-5xl">
-              Contact CareerLens India
+              {contactData.heroTitle}
             </h1>
             <p className="mt-4 text-lg text-gray-600">
-              We&apos;d love to help you with your career journey.
+              {contactData.heroSubtitle}
             </p>
             <p className="mt-3 text-gray-500">
-              Whether you&apos;re a student, parent, college, or organization, feel free to reach out.
+              {contactData.heroDescription}
             </p>
           </FadeIn>
         </div>
       </section>
 
-      {/* Contact Cards */}
+      {/* Team Contact Profile Cards */}
+      <section className="border-b border-border bg-section-alt/50 py-14 lg:py-18">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <TeamContactProfiles
+            profiles={contactData.profiles}
+            title={contactData.teamSectionTitle}
+            subtitle={contactData.teamSectionSubtitle}
+          />
+        </div>
+      </section>
+
+      {/* General Business Contact Cards */}
       <section className="py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <FadeIn className="mb-8 max-w-2xl">
+            <p className="text-xs font-semibold tracking-wider text-secondary uppercase">Business Desk</p>
+            <h2 className="mt-2 font-serif text-2xl tracking-tight text-primary md:text-3xl">
+              {contactData.generalSectionTitle}
+            </h2>
+            {contactData.generalSectionSubtitle && (
+              <p className="mt-2 text-sm leading-relaxed text-muted md:text-base">
+                {contactData.generalSectionSubtitle}
+              </p>
+            )}
+          </FadeIn>
           <ContactCards />
         </div>
       </section>
@@ -57,7 +84,7 @@ export function ContactPage() {
       <section className="py-8 lg:py-12">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <FadeIn>
-            <div className="flex flex-col items-center justify-between gap-6 rounded-2xl bg-gradient-to-r from-[#25D366]/10 to-secondary/10 border border-[#25D366]/20 p-8 md:flex-row md:p-10">
+            <div className="flex flex-col items-center justify-between gap-6 rounded-2xl border border-[#25D366]/20 bg-gradient-to-r from-[#25D366]/10 to-secondary/10 p-8 md:flex-row md:p-10">
               <div>
                 <h2 className="text-xl font-semibold text-primary">Need quick guidance?</h2>
                 <p className="mt-2 text-sm text-gray-500">
@@ -65,7 +92,7 @@ export function ContactPage() {
                 </p>
               </div>
               <a
-                href={whatsappWithMessage('Hi CareerLens India! I need some career guidance.')}
+                href={whatsappWithMessage('Hi CareerLens India! I need some career guidance.', general.whatsappUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#25D366] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:brightness-110 hover:shadow-lg"
@@ -100,7 +127,10 @@ export function ContactPage() {
               </ul>
               <p className="mt-6 text-sm text-gray-500">Contact us to organize a session at your institution.</p>
               <a
-                href={whatsappWithMessage('Hi CareerLens India! We are a college/school interested in organizing a session.')}
+                href={whatsappWithMessage(
+                  'Hi CareerLens India! We are a college/school interested in organizing a session.',
+                  general.whatsappUrl,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-light"
@@ -136,7 +166,7 @@ export function ContactPage() {
                 Stay connected for career tips, workshops, and updates.
               </p>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {SOCIAL_LINKS.map((link) => (
+                {socialLinks.map((link) => (
                   <a
                     key={link.label}
                     href={link.href}
@@ -144,13 +174,13 @@ export function ContactPage() {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 rounded-xl border border-gray-200 px-4 py-3.5 text-sm font-medium text-gray-700 transition-all hover:border-secondary/30 hover:shadow-md"
                   >
-                    <span className="text-primary">{socialIcons[link.label]}</span>
+                    <span className="text-primary">{socialIcons[link.label] ?? <Share2 className="h-5 w-5" />}</span>
                     {link.label}
                   </a>
                 ))}
               </div>
               <p className="mt-6 text-xs text-gray-400">
-                Contact: {CONTACT.name} · {CONTACT.phoneDisplay}
+                General Desk: {general.phoneDisplay} · {general.email}
               </p>
             </FadeIn>
             <SimpleContactForm />
