@@ -110,7 +110,9 @@ export async function handleAuthLogout(req, res) {
 }
 
 function isLocalSetupAllowed(req) {
-  if (process.env.VERCEL || process.env.NODE_ENV === 'production') return false
+  if (process.env.VERCEL || process.env.NETLIFY || process.env.CONTEXT || process.env.NODE_ENV === 'production') {
+    return false
+  }
   const host = String(req.headers?.host || '').toLowerCase()
   return host.startsWith('localhost:') || host.startsWith('127.0.0.1:') || host === 'localhost' || host === '127.0.0.1'
 }
