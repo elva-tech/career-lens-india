@@ -264,8 +264,12 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
   },
 ]
 
+export function sortEventsList<T extends { order: number }>(events: T[]) {
+  return [...events].sort((a, b) => a.order - b.order)
+}
+
 export function getSortedEvents() {
-  return [...CAMPUS_EVENTS].sort((a, b) => a.order - b.order)
+  return sortEventsList(CAMPUS_EVENTS)
 }
 
 export function getFeaturedEvents() {
@@ -283,16 +287,21 @@ function matchesFilter(event: CampusEvent, filter: CampusImpactFilter) {
   )
 }
 
-export function getFilteredEvents(filter: CampusImpactFilter = 'all') {
-  return getSortedEvents().filter((e) => matchesFilter(e, filter))
+export function filterEventsList<T extends CampusEvent>(events: T[], filter: CampusImpactFilter = 'all') {
+  return sortEventsList(events).filter((e) => matchesFilter(e, filter))
 }
 
-export function getPaginatedEvents(
+export function getFilteredEvents(filter: CampusImpactFilter = 'all') {
+  return filterEventsList(CAMPUS_EVENTS, filter)
+}
+
+export function paginateEventsList<T extends CampusEvent>(
+  sourceEvents: T[],
   page: number,
   filter: CampusImpactFilter = 'all',
   pageSize = CAMPUS_IMPACT_PAGE_SIZE,
 ) {
-  const events = getFilteredEvents(filter)
+  const events = filterEventsList(sourceEvents, filter)
   const totalPages = Math.max(1, Math.ceil(events.length / pageSize))
   const currentPage = Math.min(Math.max(1, page), totalPages)
   const start = (currentPage - 1) * pageSize
@@ -303,6 +312,14 @@ export function getPaginatedEvents(
     currentPage,
     pageSize,
   }
+}
+
+export function getPaginatedEvents(
+  page: number,
+  filter: CampusImpactFilter = 'all',
+  pageSize = CAMPUS_IMPACT_PAGE_SIZE,
+) {
+  return paginateEventsList(CAMPUS_EVENTS, page, filter, pageSize)
 }
 
 export function getGuestLectures() {

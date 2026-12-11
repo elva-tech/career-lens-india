@@ -10,14 +10,13 @@ import { EventCard } from '../components/campus-impact/EventCard'
 import { PartnerWithSection } from '../components/campus-impact/PartnerWithSection'
 import { Pagination } from '../components/campus-impact/Pagination'
 import {
-  CAMPUS_IMPACT_HEADING,
   CAMPUS_IMPACT_PAGE_SIZE,
-  FUTURE_COLLABORATIONS,
-  getPaginatedEvents,
-  getSortedEvents,
-  getTimelineEvents,
+  paginateEventsList,
+  sortEventsList,
   type CampusImpactFilter,
 } from '../data/campusImpact'
+import { useCms } from '../hooks/useCms'
+import type { CampusEventItem } from '../types/cms'
 
 const FILTERS: { id: CampusImpactFilter; label: string }[] = [
   { id: 'all', label: 'All Sessions' },
@@ -31,11 +30,10 @@ function parseFilter(value: string | null): CampusImpactFilter {
   return 'all'
 }
 
-function HeroBanner() {
+function HeroBanner({ subtitle, latest }: { subtitle: string; latest?: CampusEventItem }) {
   const { scrollY } = useScroll()
   const y = useTransform(scrollY, [0, 400], [0, 120])
   const opacity = useTransform(scrollY, [0, 300], [1, 0.3])
-  const latest = getSortedEvents()[0]
   const heroImage = latest?.images[0]
 
   return (
@@ -62,7 +60,7 @@ function HeroBanner() {
               Campus Impact
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/70">
-              {CAMPUS_IMPACT_HEADING.subtitle}
+              {subtitle}
             </p>
             <Link
               to="/contact"
@@ -78,8 +76,7 @@ function HeroBanner() {
   )
 }
 
-function Timeline() {
-  const events = getTimelineEvents()
+function Timeline({ events }: { events: CampusEventItem[] }) {
 
   return (
     <section className="border-b border-border bg-section-alt py-16 lg:py-20">
@@ -123,13 +120,20 @@ function Timeline() {
 }
 
 export function CampusImpactPage() {
+  const { content } = useCms()
+  const campusData = content.campusImpact
+  const publishedEvents = useMemo(
+    () => sortEventsList(campusData.events.filter((e) => e.status === 'published')),
+    [campusData.events],
+  )
+
   const [searchParams, setSearchParams] = useSearchParams()
   const filter = parseFilter(searchParams.get('type'))
   const requestedPage = Number(searchParams.get('page') || '1') || 1
 
   const { events, total, totalPages, currentPage } = useMemo(
-    () => getPaginatedEvents(requestedPage, filter),
-    [requestedPage, filter],
+    () => paginateEventsList(publishedEvents, requestedPage, filter),
+    [publishedEvents, requestedPage, filter],
   )
 
   useEffect(() => {
@@ -167,8 +171,8 @@ export function CampusImpactPage() {
     <div className="bg-page">
       <Navbar />
       <WhatsAppFloat />
-      <HeroBanner />
-      <Timeline />
+      <HeroBanner subtitle={campusData.subtitle} latest={publishedEvents[0]} />
+      <Timeline events={publishedEvents} />
 
       <section id="campus-sessions" className="bg-section-dark relative overflow-hidden py-16 lg:py-24">
         <div className="hero-mesh-grid pointer-events-none absolute inset-0 opacity-15" />
@@ -230,8 +234,8 @@ export function CampusImpactPage() {
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary/10 text-secondary">
                 <Sparkles className="h-6 w-6" />
               </div>
-              <h2 className="mt-4 font-serif text-3xl tracking-tight text-primary">{FUTURE_COLLABORATIONS.title}</h2>
-              <p className="mt-4 leading-relaxed text-muted">{FUTURE_COLLABORATIONS.description}</p>
+              <h2 className="mt-4 font-serif text-3xl tracking-tight text-primary">{campusData.collaborationsTitle}</h2>
+              <p className="mt-4 leading-relaxed text-muted">{campusData.collaborationsDescription}</p>
             </FadeIn>
             <FadeIn delay={0.15}>
               <div className="card-premium p-8">
@@ -240,7 +244,7 @@ export function CampusImpactPage() {
                   <h3 className="font-semibold">Topics We Cover</h3>
                 </div>
                 <ul className="mt-5 space-y-3">
-                  {FUTURE_COLLABORATIONS.areas.map((area) => (
+                  {campusData.collaborationsAreas.map((area) => (
                     <li key={area} className="flex items-start gap-3 text-sm text-gray-600">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />
                       {area}

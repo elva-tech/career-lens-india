@@ -4,7 +4,8 @@ import { FadeIn } from '../shared/FadeIn'
 import { SectionHeader } from '../shared/Section'
 import { EventCard } from './EventCard'
 import { PartnerWithSection } from './PartnerWithSection'
-import { CAMPUS_IMPACT_HEADING, getFeaturedEvents } from '../../data/campusImpact'
+import { sortEventsList } from '../../data/campusImpact'
+import { useCms } from '../../hooks/useCms'
 
 interface CampusImpactSectionProps {
   showViewAll?: boolean
@@ -12,7 +13,12 @@ interface CampusImpactSectionProps {
 }
 
 export function CampusImpactSection({ showViewAll = true, limit }: CampusImpactSectionProps) {
-  const events = getFeaturedEvents().slice(0, limit ?? getFeaturedEvents().length)
+  const { content } = useCms()
+  const campusData = content.campusImpact
+  const publishedFeatured = sortEventsList(
+    campusData.events.filter((e) => e.status === 'published' && e.featured),
+  )
+  const events = publishedFeatured.slice(0, limit ?? publishedFeatured.length)
 
   return (
     <>
@@ -25,8 +31,8 @@ export function CampusImpactSection({ showViewAll = true, limit }: CampusImpactS
           <FadeIn>
             <SectionHeader
               eyebrow="Learning in Action"
-              title={CAMPUS_IMPACT_HEADING.title}
-              description={CAMPUS_IMPACT_HEADING.subtitle}
+              title={campusData.title}
+              description={campusData.subtitle}
               dark
             />
           </FadeIn>

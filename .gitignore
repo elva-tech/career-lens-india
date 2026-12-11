@@ -17,8 +17,11 @@ dist-ssr
 .env.local
 .env.*.local
 
-# Local visit counter (dev only)
+# Local visit counter & CMS dev data
 data/visit-count.json
+data/cms-state.json
+data/cms-auth.json
+data/uploads/
 
 # Editor directories and files
 .vscode/*
