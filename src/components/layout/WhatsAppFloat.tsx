@@ -1,10 +1,11 @@
 import { MessageCircle } from 'lucide-react'
-import { CONTACT } from '../../data/contact'
+import { useCms } from '../../hooks/useCms'
 
 export function WhatsAppFloat() {
+  const { content } = useCms()
   return (
     <a
-      href={CONTACT.whatsappHref}
+      href={content.contact.general.whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"

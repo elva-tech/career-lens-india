@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { Send, CheckCircle, AlertCircle } from 'lucide-react'
-import { CONTACT, AUDIENCE_TYPES } from '../../data/contact'
+import { AUDIENCE_TYPES } from '../../data/contact'
+import { useCms } from '../../hooks/useCms'
 import { FadeIn } from '../shared/FadeIn'
 
 type FormStatus = 'idle' | 'loading' | 'success' | 'error'
 
 export function SimpleContactForm() {
+  const { content } = useCms()
+  const general = content.contact.general
   const [status, setStatus] = useState<FormStatus>('idle')
   const [audience, setAudience] = useState<string>('Student')
 
@@ -17,7 +20,7 @@ export function SimpleContactForm() {
     const data = new FormData(form)
 
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${CONTACT.email}`, {
+      const res = await fetch(`https://formsubmit.co/ajax/${general.email}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -55,7 +58,7 @@ export function SimpleContactForm() {
               <p className="font-medium text-primary">Message sent!</p>
               <p className="mt-1 text-sm text-gray-500">
                 We&apos;ll reach out soon. For faster help,{' '}
-                <a href={CONTACT.whatsappHref} className="font-medium text-secondary hover:underline">
+                <a href={general.whatsappUrl} className="font-medium text-secondary hover:underline">
                   chat on WhatsApp
                 </a>
                 .

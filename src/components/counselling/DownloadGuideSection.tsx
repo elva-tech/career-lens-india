@@ -1,10 +1,13 @@
 import { ArrowRight, Download, ExternalLink, Shield } from 'lucide-react'
 import { FadeIn } from '../shared/FadeIn'
 import { useConsultation } from '../../context/ConsultationContext'
+import { useCms } from '../../hooks/useCms'
 import { COUNSELLING_DISCLAIMER, OFFICIAL_KEA_RESOURCES } from '../../data/kcetCounselling'
 
 export function DownloadGuideSection() {
   const { open } = useConsultation()
+  const { content } = useCms()
+  const counselling = content.counselling
 
   return (
     <section id="download-guide" className="section-pad">
@@ -15,11 +18,10 @@ export function DownloadGuideSection() {
             <div className="relative max-w-2xl">
               <p className="text-xs font-semibold tracking-widest text-white/70 uppercase">Complete Guide</p>
               <h2 className="mt-3 font-serif text-3xl tracking-tight text-white md:text-4xl">
-                Need the complete printable guide?
+                {counselling.guideTitle}
               </h2>
               <p className="mt-4 text-white/75">
-                Download the full KCET preference reference or speak with our counsellors for personalised guidance
-                based on your rank and goals.
+                {counselling.guideDescription}
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <button
@@ -48,13 +50,16 @@ export function DownloadGuideSection() {
 }
 
 export function KeaResourcesSection() {
+  const { content } = useCms()
+  const counselling = content.counselling
+
   return (
     <section id="kea-resources" className="bg-section-alt pb-8 pt-4 lg:pb-10">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <FadeIn>
           <div className="rounded-[1.125rem] border border-secondary/25 bg-white p-6 shadow-[var(--shadow-card)] md:p-8">
             <h2 className="font-serif text-2xl text-primary">{OFFICIAL_KEA_RESOURCES.title}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted">{OFFICIAL_KEA_RESOURCES.description}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted">{counselling.keaDescription}</p>
             <p className="mt-2 text-sm text-muted">
               Students should always verify the following using the Karnataka Examinations Authority (KEA) website:
             </p>
@@ -84,7 +89,7 @@ export function KeaResourcesSection() {
               the relevant KEA page in a new tab.
             </p>
             <a
-              href={OFFICIAL_KEA_RESOURCES.link}
+              href={counselling.keaPortalLink}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-light"

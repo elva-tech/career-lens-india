@@ -2,11 +2,14 @@ import { Link } from 'react-router-dom'
 import { Check, ArrowRight } from 'lucide-react'
 import { FadeIn } from '../shared/FadeIn'
 import { useConsultation } from '../../context/ConsultationContext'
-import { PARTNER_SECTION } from '../../data/campusImpact'
+import { useCms } from '../../hooks/useCms'
 import { whatsappWithMessage } from '../../data/contact'
 
 export function PartnerWithSection() {
   const { open: openConsultation } = useConsultation()
+  const { content } = useCms()
+  const campusData = content.campusImpact
+  const general = content.contact.general
 
   return (
     <section className="cta-gradient relative overflow-hidden py-20 lg:py-28">
@@ -17,14 +20,14 @@ export function PartnerWithSection() {
         <FadeIn className="max-w-2xl">
           <p className="text-xs font-semibold tracking-widest text-white/70 uppercase">Partner With CareerLens India</p>
           <h2 className="mt-3 font-serif text-3xl tracking-tight text-white md:text-4xl lg:text-5xl">
-            {PARTNER_SECTION.title}
+            {campusData.partnerTitle}
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-white/75">{PARTNER_SECTION.subtitle}</p>
+          <p className="mt-5 text-lg leading-relaxed text-white/75">{campusData.partnerSubtitle}</p>
         </FadeIn>
 
         <FadeIn className="mt-12">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {PARTNER_SECTION.features.map((feature) => (
+            {campusData.partnerFeatures.map((feature) => (
               <div key={feature} className="card-glass flex items-center gap-3 px-4 py-3.5 transition-all hover:bg-white/12">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-white">
                   <Check className="h-3.5 w-3.5" />
@@ -37,7 +40,10 @@ export function PartnerWithSection() {
 
         <FadeIn className="mt-10 flex flex-wrap gap-4">
           <a
-            href={whatsappWithMessage('Hi CareerLens India! We would like to invite you to our campus for a session.')}
+            href={whatsappWithMessage(
+              'Hi CareerLens India! We would like to invite you to our campus for a session.',
+              general.whatsappUrl,
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-primary shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl"

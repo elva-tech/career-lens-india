@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { Menu, ShieldCheck, X } from 'lucide-react'
 import { Logo } from '../shared/Logo'
 import { useConsultation } from '../../context/ConsultationContext'
 import { NAV_LINKS } from '../../data/content'
@@ -51,13 +51,20 @@ export function Navbar() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-7 lg:flex xl:gap-8">
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
           {NAV_LINKS.map((link) => (
             <NavItem key={link.href} href={link.href} label={link.label} />
           ))}
         </nav>
 
-        <div className="hidden shrink-0 lg:block">
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-primary/20 bg-white px-3.5 py-2.5 text-[13px] font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-section-alt"
+          >
+            <ShieldCheck className="h-4 w-4 text-secondary" />
+            Admin
+          </Link>
           <button onClick={openConsultation} className="btn-primary text-[13px] !py-2.5 !px-4">
             Book Free Consultation
           </button>
@@ -86,6 +93,16 @@ export function Navbar() {
                   <NavItem href={link.href} label={link.label} />
                 </div>
               ))}
+              <div className="rounded-xl px-3 py-2.5 hover:bg-section-alt">
+                <Link
+                  to="/admin"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex items-center gap-2 text-[13px] font-semibold text-primary"
+                >
+                  <ShieldCheck className="h-4 w-4 text-secondary" />
+                  Admin CMS
+                </Link>
+              </div>
               <button
                 onClick={() => {
                   setOpen(false)

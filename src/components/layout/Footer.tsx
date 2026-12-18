@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom'
 import { Logo } from '../shared/Logo'
 import { VisitCounter } from '../shared/VisitCounter'
-import { FOOTER_LINKS, SOCIAL_LINKS } from '../../data/content'
+import { FOOTER_LINKS } from '../../data/content'
+import { useCms } from '../../hooks/useCms'
 
 export function Footer() {
+  const { content } = useCms()
+  const socialLinks = content.contact.socialLinks
   const FooterLink = ({ href, label }: { href: string; label: string }) => {
     const isRoute = href.startsWith('/') && !href.startsWith('/#')
     const cls = 'text-sm text-white/55 transition-colors hover:text-white'
@@ -42,7 +45,7 @@ export function Footer() {
           <div>
             <h4 className="text-sm font-semibold text-white/85">Social</h4>
             <ul className="mt-4 space-y-2.5">
-              {SOCIAL_LINKS.map((link) => (
+              {socialLinks.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
@@ -61,7 +64,10 @@ export function Footer() {
         <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <p className="text-center text-xs text-white/35 sm:text-left">
-              &copy; {new Date().getFullYear()} CareerLens India. All rights reserved.
+              &copy; {new Date().getFullYear()} CareerLens India. All rights reserved.{' '}
+              <Link to="/admin" className="ml-2 text-white/30 underline-offset-2 hover:text-white/70 hover:underline">
+                Admin CMS
+              </Link>
             </p>
             <VisitCounter />
           </div>

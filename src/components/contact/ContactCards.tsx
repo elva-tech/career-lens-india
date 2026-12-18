@@ -1,52 +1,57 @@
 import { Phone, MessageCircle, Mail, MapPin, Clock } from 'lucide-react'
-import { CONTACT } from '../../data/contact'
+import { toTelHref } from '../../data/contact'
+import { useCms } from '../../hooks/useCms'
 import { FadeIn } from '../shared/FadeIn'
 
-const cards = [
-  {
-    icon: Phone,
-    title: 'Call Us',
-    value: CONTACT.phoneDisplay,
-    href: CONTACT.phoneHref,
-    external: false,
-    color: 'text-primary bg-primary/5',
-  },
-  {
-    icon: MessageCircle,
-    title: 'WhatsApp',
-    value: 'Chat with us instantly',
-    href: CONTACT.whatsappHref,
-    external: true,
-    color: 'text-[#25D366] bg-[#25D366]/10',
-  },
-  {
-    icon: Mail,
-    title: 'Email',
-    value: CONTACT.email,
-    href: CONTACT.emailHref,
-    external: false,
-    color: 'text-secondary bg-secondary/10',
-  },
-  {
-    icon: MapPin,
-    title: 'Location',
-    value: CONTACT.location,
-    href: CONTACT.mapsHref,
-    external: true,
-    color: 'text-accent bg-accent/10',
-  },
-  {
-    icon: Clock,
-    title: 'Working Hours',
-    value: CONTACT.workingHours,
-    sub: CONTACT.workingTime,
-    href: undefined,
-    external: false,
-    color: 'text-primary bg-surface',
-  },
-] as const
-
 export function ContactCards() {
+  const { content } = useCms()
+  const general = content.contact.general
+
+  const cards = [
+    {
+      icon: Phone,
+      title: 'Call Us',
+      value: general.phoneDisplay,
+      href: toTelHref(general.phoneDisplay || general.phone),
+      external: false,
+      color: 'text-primary bg-primary/5',
+    },
+    {
+      icon: MessageCircle,
+      title: 'WhatsApp',
+      value: general.phoneDisplay,
+      sub: 'Chat with us instantly',
+      href: general.whatsappUrl,
+      external: true,
+      color: 'text-[#25D366] bg-[#25D366]/10',
+    },
+    {
+      icon: Mail,
+      title: 'Email',
+      value: general.email,
+      href: `mailto:${general.email}`,
+      external: false,
+      color: 'text-secondary bg-secondary/10',
+    },
+    {
+      icon: MapPin,
+      title: 'Location',
+      value: general.location,
+      href: general.mapsUrl,
+      external: true,
+      color: 'text-accent bg-accent/10',
+    },
+    {
+      icon: Clock,
+      title: 'Working Hours',
+      value: general.workingDays,
+      sub: general.workingHours,
+      href: undefined,
+      external: false,
+      color: 'text-primary bg-surface',
+    },
+  ]
+
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((card, i) => {
@@ -58,7 +63,7 @@ export function ContactCards() {
             </div>
             <h3 className="mt-4 font-semibold text-primary">{card.title}</h3>
             <p className="mt-1 text-sm font-medium text-gray-800">{card.value}</p>
-            {'sub' in card && card.sub && (
+            {card.sub && (
               <p className="mt-0.5 text-sm text-gray-500">{card.sub}</p>
             )}
             {card.href && (
